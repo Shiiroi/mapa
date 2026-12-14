@@ -154,7 +154,6 @@ export function InfoTab({
         return null;
     }, [displayPlace, regions, provinces, municityMeta, barangays]);
 
-    // Compute stable points for Population History chart
     const popHistoryPoints = useMemo(() => {
         if (!displayPlace) return [];
         return POP_HISTORY.map((row) => ({ year: row.year, value: displayPlace[row.key] })).filter(
@@ -162,7 +161,6 @@ export function InfoTab({
         );
     }, [displayPlace]);
 
-    // Compute stable points for GDP history chart
     const gdpHistoryPoints = useMemo(() => {
         if (!displayPlace) return [];
         return GDP_HISTORY.map((row) => ({ year: row.year, value: displayPlace[row.key] })).filter(
@@ -170,7 +168,6 @@ export function InfoTab({
         );
     }, [displayPlace]);
 
-    // Compute stable broad age group structures
     const ageGroups = useMemo(() => {
         if (!displayPlace?.age_sex_2020) return null;
         return broadAgeGroups(displayPlace.age_sex_2020);

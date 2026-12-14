@@ -6,7 +6,6 @@ import { fetchCountry, fetchProvinces, fetchMunicitiesMeta, fetchMunicitiesGeome
 import type { CountryGeoJSON, ProvinceGeoJSON, MunicityGeoJSON, MunicityMeta, Region } from "../types";
 
 interface UseMapLayersOptions {
-    // When true, loads municipality geometries
     loadMunicitiesGeometry?: boolean;
     loadCountryGeometry?: boolean;
     selectedRegionPsgc?: string | null;
@@ -19,15 +18,12 @@ interface UseMapLayersReturn {
     municityMeta: MunicityMeta[];
     regions: Region[];
     country: CountryGeoJSON | null;
-    // True while core layers needed for country, region, and province views are loading
     loading: boolean;
-    // True while municipality geometries are still loading (city/municipality view only)
     municitiesLoading: boolean;
     error: Error | null;
 }
 
-// Loads and caches base map layers. Municity geometry is deferred until requested
-// and is loaded per active province or region selection.
+// Loads and caches map layers; municity geometry is fetched per active province or region on demand.
 export function useMapLayers(options: UseMapLayersOptions = {}): UseMapLayersReturn {
     const {
         loadMunicitiesGeometry = false,
@@ -48,7 +44,6 @@ export function useMapLayers(options: UseMapLayersOptions = {}): UseMapLayersRet
         staleTime: Infinity,
     });
 
-    // Determine the list of province PSGCs we need to load municipalities for
     const provincePsgcsToLoad = useMemo(() => {
         if (!loadMunicitiesGeometry) return [];
         if (selectedProvincePsgc) {

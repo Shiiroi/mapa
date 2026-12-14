@@ -38,7 +38,6 @@ interface ResolvePlaceInput {
     initialPlace?: ResolvedPlace | null;
 }
 
-// Picks just the stats fields off a geo row, normalizing missing values to null
 function mergeStats<T extends DivisionStatsFields>(row: T): DivisionStatsFields {
     return {
         pop_2010: row.pop_2010 ?? null,
@@ -58,12 +57,11 @@ function mergeStats<T extends DivisionStatsFields>(row: T): DivisionStatsFields 
     };
 }
 
-// Looks up a municipality by PSGC, preferring full geometry over metadata-only rows
+// Prefer full geometry row over metadata-only row when both exist.
 function findMunicity(psgc: string, municities: MunicityGeoJSON[], meta: MunicityMeta[]): MunicityGeoJSON | MunicityMeta | undefined {
     return municities.find((m) => m.psgc === psgc) ?? meta.find((m) => m.psgc === psgc);
 }
 
-// Builds the hierarchical breadcrumb path for a place
 function breadcrumbFor(
     level: MapLevel,
     regions: Region[],
@@ -87,7 +85,6 @@ function breadcrumbFor(
     return parts.join(" › ");
 }
 
-// Resolves the active selection at the current level into a fully-formed place object containing names, breadcrumbs, and stats
 export function resolveSelectedPlace(input: ResolvePlaceInput): ResolvedPlace | null {
     const {
         level,

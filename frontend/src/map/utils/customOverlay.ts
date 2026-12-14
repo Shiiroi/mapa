@@ -5,19 +5,16 @@ import type { CustomDataset, CustomDatasetValueRow, CustomOverlay, CustomOverlay
 
 export const LEVEL_ORDER: MapLevel[] = ["country", "region", "province", "municipality", "barangay"];
 
-// Sort admin tiers from country down to barangay for stable legend and level lists.
 export function sortLevels(levels: MapLevel[]): MapLevel[] {
     return [...levels].sort((a, b) => LEVEL_ORDER.indexOf(a) - LEVEL_ORDER.indexOf(b));
 }
 
-// True when the overlay has values for the current map view level.
 export function overlayActiveAtLevel(overlay: CustomOverlay, mapLevel: MapLevel): boolean {
     if (!overlay.levels.includes(mapLevel)) return false;
     const bucket = overlay.valuesByLevel[mapLevel];
     return bucket != null && Object.keys(bucket).length > 0;
 }
 
-// Infers administrative level from a 10-digit PSGC code.
 export function inferLevelFromPsgc(psgc: string): MapLevel | null {
     const code = psgc.padStart(10, "0");
     if (code === "0000000000") return "country";
@@ -75,7 +72,6 @@ function rowToCell(row: CustomDatasetValueRow, kind: CustomOverlay["kind"]): Cus
     return cell;
 }
 
-// Flatten DB value rows into a PSGC-keyed lookup (used as valuesByPsgc fallback).
 export function rowsToValuesByPsgc(
     rows: CustomDatasetValueRow[],
     kind: CustomOverlay["kind"],
@@ -87,7 +83,6 @@ export function rowsToValuesByPsgc(
     return out;
 }
 
-// Build a multi-level CustomOverlay from a built-in dataset and its DB value rows.
 export function buildOverlayFromDataset(
     dataset: CustomDataset,
     rows: CustomDatasetValueRow[],

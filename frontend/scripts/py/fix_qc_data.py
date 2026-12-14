@@ -64,8 +64,6 @@ with open(csv_path_stats, 'r', encoding='utf-8') as f:
     
     for r in reader:
         if r[0] == qc_psgc:
-            # Header indices for pop_male_2020, pop_female_2020, age_sex_2020:
-            # Let's dynamically find indices to be safe
             male_idx = header_stats.index("pop_male_2020")
             female_idx = header_stats.index("pop_female_2020")
             agesex_idx = header_stats.index("age_sex_2020")

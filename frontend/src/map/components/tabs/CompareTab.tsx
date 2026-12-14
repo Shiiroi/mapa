@@ -11,7 +11,6 @@ import { formatAreaKm2, formatAssets, formatDensity, formatGdp, formatPesoPerCap
 import { mergePlaceStats } from "../../utils/mergePlaceStats";
 import { resolveSelectedPlace, type ResolvedPlace } from "../../utils/resolvePlace";
 
-// Import extracted sub-components
 import { ComparePicker } from "./compare-sections/ComparePicker";
 import { MetricRow } from "./compare-sections/MetricRow";
 import { CompareSection } from "./compare-sections/CompareSection";
@@ -24,11 +23,8 @@ interface CompareTabProps {
     provinces: ProvinceGeoJSON[];
     municities: MunicityGeoJSON[];
     municityMeta: MunicityMeta[];
-    // Snapshot of the place currently selected on the map (null if none)
     currentSelection: CompareSelection | null;
-    // Name of the currently selected place for the button label
     currentSelectionName: string | null;
-    // Active custom overlay from the Custom tab (null if none)
     activeOverlay?: CustomOverlay | null;
 }
 
@@ -226,8 +222,6 @@ export function CompareTab({
         </div>
     );
 }
-
-// --- Utilities & Parsers ---
 
 function resolveComparePlace(
     sel: CompareSelection,

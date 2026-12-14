@@ -212,7 +212,6 @@ def main():
     spine["0000000000"] = {"code": "0000000000", "level": "country", "name": "Philippines", "pop_2024": pop24_country}
     extra["0000000000"] = (country[0], country[1], country[2])
 
-    # write combined CSV ordered by psgc
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     n_written = 0
     with_all_years = 0
@@ -228,7 +227,6 @@ def main():
             if all(v is not None for v in (e[0], e[1], e[2], s["pop_2024"])):
                 with_all_years += 1
 
-    # report
     by_level = defaultdict(int)
     filled = defaultdict(int)
     for code, s in spine.items():

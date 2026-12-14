@@ -16,13 +16,11 @@ const FETCH_TIMEOUT_MS = 15_000;
 // Remembers if direct CDN access failed in this session so subsequent fetches go straight to same-origin proxy
 let preferSameOriginProxy = false;
 
-// Appends cache-busting version query parameter to storage URLs
 function withGeoVersion(url: string): string {
     const sep = url.includes("?") ? "&" : "?";
     return `${url}${sep}v=${GEO_DATA_VERSION}`;
 }
 
-// Resolves public storage URL with cache-busting parameter (CDN first, Supabase fallback)
 export function getGeoStoragePublicUrl(fileName: string): string {
     const cleanFileName = fileName.replace(/^\/+/, "");
     if (CDN_BASE_URL && !preferSameOriginProxy) {
@@ -48,7 +46,7 @@ async function fetchJsonWithTimeout<T>(url: string, label: string): Promise<T> {
     return (await res.json()) as T;
 }
 
-// Downloads a file from the CDN bucket with automatic fallback to same-origin edge proxy and Supabase
+// Fetches geo JSON with failover: direct R2 CDN -> same-origin /geo-cdn proxy -> Supabase Storage.
 export async function fetchGeoLayerFromStorage<T>(fileName: string, label: string): Promise<T> {
     if (geoCache.has(fileName)) {
         return geoCache.get(fileName) as T;
@@ -96,22 +94,18 @@ export async function fetchGeoLayerFromStorage<T>(fileName: string, label: strin
         : new Error(`Failed to fetch ${label} (${cleanFileName})`);
 }
 
-// Fetches region outlines from CDN
 export async function fetchRegionsFromStorage(): Promise<Region[]> {
     return fetchGeoLayerFromStorage<Region[]>("regions.json", "fetchRegions");
 }
 
-// Fetches province outlines from CDN
 export async function fetchProvincesFromStorage(): Promise<ProvinceGeoJSON[]> {
     return fetchGeoLayerFromStorage<ProvinceGeoJSON[]>("provinces.json", "fetchProvinces");
 }
 
-// Fetches municipality metadata catalog from CDN
 export async function fetchMunicitiesMetaFromStorage(): Promise<MunicityMeta[]> {
     return fetchGeoLayerFromStorage<MunicityMeta[]>("municities/meta.json", "fetchMunicitiesMeta");
 }
 
-// Reads the manifest and downloads all province files to return a flat municipality list
 export async function fetchMunicitiesGeometryFromStorage(): Promise<MunicityGeoJSON[]> {
     const manifest = await fetchGeoLayerFromStorage<{ provincePsgcs: string[] }>("municities/manifest.json", "fetchMunicitiesManifest");
 
@@ -124,17 +118,14 @@ export async function fetchMunicitiesGeometryFromStorage(): Promise<MunicityGeoJ
     return batches.flat();
 }
 
-// Fetches all municipality outlines belonging to a specific province
 export async function fetchMunicitiesByProvinceFromStorage(provincePsgc: string): Promise<MunicityGeoJSON[]> {
     return fetchGeoLayerFromStorage<MunicityGeoJSON[]>(`municities/province-${provincePsgc}.json`, `fetchMunicitiesProvince-${provincePsgc}`);
 }
 
-// Fetches the national country outline from CDN
 export async function fetchCountryFromStorage(): Promise<CountryGeoJSON> {
     return fetchGeoLayerFromStorage<CountryGeoJSON>("country.json", "fetchCountry");
 }
 
-// Fetches all barangay shapes belonging to a specific municipality
 export async function fetchBarangaysByMunicityFromStorage(municityPsgc: string): Promise<BarangayGeoJSON[]> {
     return fetchGeoLayerFromStorage<BarangayGeoJSON[]>(`municities/bgy/${municityPsgc}.json`, `fetchBarangaysMunicity-${municityPsgc}`);
 }

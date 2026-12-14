@@ -8,20 +8,14 @@ export interface LegendItem {
     label: string;
 }
 
-/**
- * 7 breaks → 8 buckets. Log-Jenks natural breaks snapped to m × 5 × 10ⁿ nice numbers.
- * Region/province from PSA accounts; municipality for HUC cities with published GDP.
- */
+// 7 breaks -> 8 buckets; Log-Jenks breaks snapped to m * 5 * 10^n numbers.
 export const GDP_BREAKS_BY_LEVEL: Partial<Record<ScaleLevel, number[]>> = {
     region: [450e9, 600e9, 700e9, 900e9, 1.5e12, 3e12, 3.5e12],
     province: [20e9, 40e9, 65e9, 100e9, 200e9, 300e9, 500e9],
     municipality: [50e9, 85e9, 150e9, 200e9, 350e9, 450e9, 800e9],
 };
 
-/**
- * 7 breaks → 8 buckets. Log-Jenks natural breaks snapped to m × 5 × 10ⁿ nice numbers,
- * in actual pesos (AFR reports thousand pesos, stored × 1000).
- */
+// 7 breaks -> 8 buckets in actual pesos (AFR reports thousand pesos, stored * 1000).
 export const ASSETS_BREAKS_BY_LEVEL: Partial<Record<ScaleLevel, number[]>> = {
     region: [100e9, 150e9, 200e9, 250e9, 300e9, 350e9, 500e9],
     province: [3e9, 6e9, 9e9, 15e9, 20e9, 25e9, 45e9],
@@ -42,7 +36,6 @@ function staticBucketIndex(value: number, breaks: number[]): number {
     return POPULATION_RAMP.length - 1;
 }
 
-// Builds discrete legend rows (≤ / range / >) from a fixed set of breaks.
 function staticLegendItems(breaks: number[]): LegendItem[] {
     const items: LegendItem[] = [];
     items.push({ color: POPULATION_RAMP[0], label: `≤ ${formatCompact(breaks[0])}` });
@@ -59,33 +52,28 @@ function staticLegendItems(breaks: number[]): LegendItem[] {
     return items;
 }
 
-// Ramp color for a GDP value at the given level, or no-data gray.
 export function colorForGdp(value: number | null | undefined, level: ScaleLevel): string {
     const breaks = staticBreaksForLevel(GDP_BREAKS_BY_LEVEL, level);
     if (value == null || value <= 0 || !breaks) return NO_DATA_COLOR;
     return POPULATION_RAMP[staticBucketIndex(value, breaks)];
 }
 
-// GDP legend rows for a level, or null if that level has no defined breaks.
 export function gdpLegendItems(level: ScaleLevel): LegendItem[] | null {
     const breaks = staticBreaksForLevel(GDP_BREAKS_BY_LEVEL, level);
     return breaks ? staticLegendItems(breaks) : null;
 }
 
-// Ramp color for a total-assets value at the given level, or no-data gray.
 export function colorForAssets(value: number | null | undefined, level: ScaleLevel): string {
     const breaks = staticBreaksForLevel(ASSETS_BREAKS_BY_LEVEL, level);
     if (value == null || value <= 0 || !breaks) return NO_DATA_COLOR;
     return POPULATION_RAMP[staticBucketIndex(value, breaks)];
 }
 
-// Assets legend rows for a level, or null if that level has no defined breaks.
 export function assetsLegendItems(level: ScaleLevel): LegendItem[] | null {
     const breaks = staticBreaksForLevel(ASSETS_BREAKS_BY_LEVEL, level);
     return breaks ? staticLegendItems(breaks) : null;
 }
 
-/** Distinct colors for categorical overlays (election winners, etc.). */
 export const CATEGORICAL_PALETTE = [
     "#e41a1c",
     "#377eb8",
@@ -108,7 +96,6 @@ function bucketIndex(value: number, breaks: number[]): number {
     return breaks.length;
 }
 
-/** Linear-interpolated quantile of an ascending-sorted array (q in [0,1]). */
 function quantile(sorted: number[], q: number): number {
     if (sorted.length === 1) return sorted[0];
     const pos = (sorted.length - 1) * q;
@@ -118,7 +105,6 @@ function quantile(sorted: number[], q: number): number {
     return next != null ? sorted[base] + rest * (next - sorted[base]) : sorted[base];
 }
 
-/** Rounds up to a human-friendly 1/2/2.5/5/10 * 10^n boundary. */
 function niceRound(value: number): number {
     if (value <= 0) return value;
     const exp = Math.floor(Math.log10(value));
@@ -133,7 +119,6 @@ function niceRound(value: number): number {
     return niceFrac * base;
 }
 
-/** Samples `n` evenly-spaced colors from the shared green→magenta ramp. */
 function sampleColors(n: number): string[] {
     if (n <= 1) return [POPULATION_RAMP[0]];
     if (n >= POPULATION_RAMP.length) return POPULATION_RAMP.slice(0, n);
@@ -153,7 +138,6 @@ function buildNiceBreaks(sorted: number[], min: number, max: number, targetBucke
     return breaks;
 }
 
-// Builds numeric color map and legend from the values present on the map.
 export function buildNumericOverlayScale(values: number[]): {
     colorForValue: (n: number | null | undefined) => string;
     legend: LegendItem[];
@@ -203,7 +187,6 @@ export function buildNumericOverlayScale(values: number[]): {
     return { colorForValue, legend };
 }
 
-// Assigns a stable color per category label.
 export function buildCategoricalOverlayScale(categories: string[]): {
     categoryToColor: Map<string, string>;
     legend: LegendItem[];

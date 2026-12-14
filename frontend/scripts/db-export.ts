@@ -1,4 +1,4 @@
-// Export all Mapa Postgres tables to data-sets/backup/<table>.csv for fast db:restore.
+// Export all Lens Postgres tables to data-sets/backup/<table>.csv for db:restore.
 
 import { createClient } from "@supabase/supabase-js";
 import { stringify } from "csv-stringify/sync";

@@ -25,7 +25,6 @@ function chunks<T>(arr: T[], size: number): T[][] {
     return out;
 }
 
-// Loads all existing division_stats psgc/level pairs (paginated past the 1k default cap).
 async function fetchAllDivisionPsgc(): Promise<Map<string, string>> {
     const map = new Map<string, string>();
     const pageSize = 1000;
@@ -44,7 +43,6 @@ async function fetchAllDivisionPsgc(): Promise<Map<string, string>> {
     return map;
 }
 
-// Upserts GDP columns onto existing division_stats rows from the mapped GDP CSV.
 async function main() {
     if (!fs.existsSync(CSV_PATH)) {
         console.error(`Missing ${CSV_PATH}. Regenerate from data-sets/data/raw/gdp.csv or use the committed clean file.`);

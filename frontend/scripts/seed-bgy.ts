@@ -39,7 +39,6 @@ function dedupeByPsgc(rows: Record<string, unknown>[]): Record<string, unknown>[
     return [...byPsgc.values()];
 }
 
-// Strips extra columns not in the barangays schema
 function stripExtraColumns<T extends { [K: string]: unknown }>(
     rows: T[],
 ): Omit<T, keyof Omit<T, "psgc" | "correspondence" | "name" | "geo_lvl" | "city_lvl" | "municity_psgc" | "province_psgc" | "region_psgc">>[] {
@@ -55,14 +54,12 @@ function stripExtraColumns<T extends { [K: string]: unknown }>(
     });
 }
 
-// Upserts rows into a table, keyed on psgc.
 async function upsertTable(table: string, rows: Record<string, unknown>[]) {
     const { error } = await supabase.from(table).upsert(rows, { onConflict: "psgc" });
     if (error) throw new Error(`${table}: ${error.message}`);
     console.log(`  ${table}: ${rows.length} rows`);
 }
 
-// Seeds barangay metadata (chunked) from the bgy meta.json into Supabase.
 async function main() {
     if (!fs.existsSync(BGY_META)) {
         console.error(`Missing ${BGY_META}`);

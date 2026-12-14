@@ -13,7 +13,6 @@ import {
 } from "../../../utils/formatStats";
 import type { ResolvedPlace } from "../../../utils/resolvePlace";
 
-// Helper for percent change
 function totalPctChange(from: number | null, to: number | null): number | null {
     if (from == null || to == null || from === 0) return null;
     return ((to - from) / from) * 100;

@@ -25,7 +25,6 @@ interface DownloadGeoData {
     country: CountryGeoJSON | null;
 }
 
-// Manages the download panel's selection state and runs the scoped GeoJSON export.
 export function useMapDownload() {
     const initialPlace = getActiveInitialPlace();
     const [level, setLevelState] = useState<MapLevel>(() => initialPlace?.level ?? "country");
@@ -49,7 +48,6 @@ export function useMapDownload() {
     const [downloading, setDownloading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Sets the municity and clears any barangay; drops back a level if cleared at barangay.
     const setMunicityPsgc = useCallback((psgc: string | null) => {
         setSelectedMunicityPsgcState(psgc);
         setSelectedBarangayPsgc(null);
@@ -59,7 +57,6 @@ export function useMapDownload() {
         }
     }, [level]);
 
-    // Switches the export level, ignoring barangay until a municity is selected.
     const setLevel = useCallback((next: MapLevel) => {
         if (next === "barangay" && !selectedMunicityPsgc) {
             return;
@@ -68,7 +65,6 @@ export function useMapDownload() {
         setExportKind("self");
     }, [selectedMunicityPsgc]);
 
-    // Syncs the download selection (and parent filters) when the user clicks the map.
     const setSelectionFromMap = useCallback(
         (mode: MapLevel, entityPsgc: string, geoData: SetSelectionGeoData) => {
             const { provinces, municities, municityMeta } = geoData;
@@ -138,7 +134,6 @@ export function useMapDownload() {
             return { kind: "barangay", municityPsgc: muniPsgc, barangayPsgc: selectedBarangayPsgc };
         }
 
-        // municipality level
         const muniPsgc = selectedMunicityPsgc;
         if (!muniPsgc) throw new Error("Select a municipality");
         if (exportKind === "barangays") {
@@ -161,7 +156,6 @@ export function useMapDownload() {
         provinceFilterPsgc,
     ]);
 
-    // Builds the scoped GeoJSON and saves it, surfacing any error to the panel.
     const download = useCallback(async (geoData: DownloadGeoData) => {
         const { regions, provinces, municities, municityMeta, country } = geoData;
         setError(null);

@@ -21,7 +21,7 @@ export function formatPctChange(n: number | null | undefined): string {
     return `${sign}${n.toFixed(2)}%`;
 }
 
-/** PSA census reference dates (used for exact intercensal growth rates). */
+// PSA census reference dates for exact intercensal growth rates.
 export const CENSUS_DATES: Record<number, string> = {
     2010: "2010-05-01",
     2015: "2015-08-01",
@@ -31,11 +31,7 @@ export const CENSUS_DATES: Record<number, string> = {
 
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
 
-/**
- * PSA-style average annual population growth rate (compound), computed over the
- * exact time between two census reference dates so it matches the official PSA
- * "Population Growth Rate": PGR = (P_t / P_0)^(1/t) − 1.
- */
+// PSA-style PGR = (P_t / P_0)^(1/t) - 1 using exact census reference dates.
 export function compoundAnnualGrowthRate(
     from: number | null | undefined,
     to: number | null | undefined,
@@ -73,7 +69,7 @@ export function formatAnnualizedChange(pgr: number | null): string | null {
     return `${sign}${pgr.toFixed(2)}% per year (PSA growth rate)`;
 }
 
-/** Compact peso display for COA AFR total assets (actual pesos). */
+// COA AFR stores thousand pesos on PDF, converted to actual pesos in DB.
 export function formatAssets(n: number | null | undefined): string {
     if (n == null) return "—";
     const abs = Math.abs(n);
@@ -85,18 +81,15 @@ export function formatAssets(n: number | null | undefined): string {
     return `${sign}₱${abs.toLocaleString("en-PH")}`;
 }
 
-// Formats PSA GDP totals (same compact peso style as assets).
 export function formatGdp(n: number | null | undefined): string {
     return formatAssets(n);
 }
 
-// Formats a per-capita peso figure with grouped digits, e.g. ₱608,500.
 export function formatPesoPerCapita(n: number | null | undefined): string {
     if (n == null) return "—";
     return `₱${Math.round(n).toLocaleString("en-PH")}`;
 }
 
-// Tints a signed value green when rising, red when falling, muted when flat or missing.
 export function changeToneClass(n: number | null | undefined): string {
     if (n == null || n === 0) return "text-muted";
     return n > 0 ? "text-emerald-600" : "text-rose-600";

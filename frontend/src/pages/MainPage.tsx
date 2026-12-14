@@ -88,8 +88,6 @@ export default function MainPage() {
         };
     }, []);
 
-    // download is now initialized at the top to resolve circular dependency
-
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setMapLevel(download.level);
@@ -104,7 +102,6 @@ export default function MainPage() {
         return set;
     }, [country, regions, provinces, municityMeta]);
 
-    // True level per PSGC
     const psgcLevels = useMemo(() => {
         const map = new Map<string, MapLevel>();
         if (country) map.set(country.psgc, "country");
@@ -130,7 +127,6 @@ export default function MainPage() {
 
     const barangays = useMemo(() => barangaysQuery.data ?? [], [barangaysQuery.data]);
 
-    // Sync URL to state on direct page load
     useUrlToStateSync({
         regions,
         provinces,
@@ -143,7 +139,6 @@ export default function MainPage() {
         onSetLevel: download.setLevel,
     });
 
-    // Sync state to URL when user selects location tiers
     useStateToUrlSync({
         regions,
         provinces,
@@ -452,7 +447,6 @@ export default function MainPage() {
             };
         }
 
-        // Homepage Default
         return {
             title: "Philippines GeoJSON Boundaries & Interactive Maps | Lens (MapaPH)",
             description: "Free GeoJSON administrative boundaries for every Philippine region, province, city, municipality, and barangay. Visualize population density, census metrics, GDP, and LGU data.",

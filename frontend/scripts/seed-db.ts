@@ -76,14 +76,12 @@ function dedupeByPsgc(rows: Record<string, unknown>[]): Record<string, unknown>[
     return [...byPsgc.values()];
 }
 
-// Upserts rows into a table, keyed on psgc.
 async function upsertTable(table: string, rows: Record<string, unknown>[]) {
     const { error } = await supabase.from(table).upsert(rows, { onConflict: "psgc" });
     if (error) throw new Error(`${table}: ${error.message}`);
     console.log(`  ${table}: ${rows.length} rows`);
 }
 
-// Seeds regions, provinces, and (chunked) municities metadata into Supabase.
 async function main() {
     console.log("Seeding database from data-sets/geo…");
 

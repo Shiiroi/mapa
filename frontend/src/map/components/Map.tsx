@@ -282,14 +282,13 @@ function MapZoomTrigger({
         };
     }, [activePsgc, country, regions, provinces, municities, barangays, map]);
 
-    // Explicit ResizeObserver observing the parent element
     useEffect(() => {
         const container = map.getContainer();
         const parent = container.parentElement;
         if (!parent) return;
 
         const observer = new ResizeObserver(() => {
-            // Double requestAnimationFrame (WebKit/Safari layout pass hack)
+            // Double requestAnimationFrame waits for WebKit/Safari layout passes before invalidateSize.
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     map.invalidateSize({ animate: false });
@@ -299,14 +298,12 @@ function MapZoomTrigger({
 
         observer.observe(parent);
 
-        // Initial recalculation immediately upon rendering (wrapped in double requestAnimationFrame)
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 map.invalidateSize({ animate: false });
                 if (refitBoundsRef.current) {
                     refitBoundsRef.current();
                 }
-                // Call onMapSettled after WebKit finishes layout calculations
                 onMapSettledRef.current?.();
             });
         });
@@ -317,7 +314,6 @@ function MapZoomTrigger({
     }, [map]);
 
     useEffect(() => {
-        // Resolve the active entity from geo layers
         let selectedEntity: MapEntity | null = null;
         if (activePsgc) {
             if (country && country.psgc === activePsgc) {
@@ -332,12 +328,11 @@ function MapZoomTrigger({
             }
         }
 
-        // If we have a selection but geo data is still loading, wait for it
+        // Wait until the selected entity's geo layer finishes loading before fitting bounds.
         if (activePsgc && !selectedEntity) {
             return;
         }
 
-        // 1. Initial Load: Fit bounds instantly if we have resolved the entity
         if (isInitial.current) {
             isInitial.current = false;
             prevActivePsgc.current = activePsgc;
@@ -362,13 +357,11 @@ function MapZoomTrigger({
             return;
         }
 
-        // 2. Prevent duplicate animations if selection didn't change
         if (activePsgc === prevActivePsgc.current) {
             return;
         }
         prevActivePsgc.current = activePsgc;
 
-        // 3. Zoom out to country if selection is cleared
         if (!activePsgc || activePsgc === country?.psgc) {
             map.setView(PH_CENTER, PH_ZOOM, {
                 animate: true,
@@ -377,7 +370,6 @@ function MapZoomTrigger({
             return;
         }
 
-        // 4. Smooth animated zoom for user interactions (0.8s direct transition)
         if (selectedEntity && selectedEntity.geometry) {
             try {
                 const geojsonLayer = L.geoJSON(selectedEntity.geometry);
@@ -543,10 +535,8 @@ export function MapTab({
         };
     }, [mode, country, provinces, regions, municities, barangays]);
 
-    // Per-level constant scales for density and population.
     const scaleLevel = scaleLevelFor(mode);
-    // Country has a single feature, so population shading is just flat green
-    // (a per-level scale would be meaningless for one value).
+    // Country has a single feature, so a multi-bucket population scale would be meaningless.
     const flatCountryPopulation = mode === "country";
 
     const { densityColors, populationColors, densityLegend, populationLegend } = useMemo(() => {
