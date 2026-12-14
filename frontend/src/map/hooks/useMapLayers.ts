@@ -8,6 +8,8 @@ import type { CountryGeoJSON, ProvinceGeoJSON, MunicityGeoJSON, MunicityMeta, Re
 interface UseMapLayersOptions {
     loadMunicitiesGeometry?: boolean;
     loadCountryGeometry?: boolean;
+    // When true (e.g. homepage initial country view), defer heavy secondary layers until country resolves
+    deferSecondaryLayers?: boolean;
     selectedRegionPsgc?: string | null;
     selectedProvincePsgc?: string | null;
 }
@@ -28,20 +30,32 @@ export function useMapLayers(options: UseMapLayersOptions = {}): UseMapLayersRet
     const {
         loadMunicitiesGeometry = false,
         loadCountryGeometry = true,
+        deferSecondaryLayers = false,
         selectedRegionPsgc = null,
         selectedProvincePsgc = null,
     } = options;
+
+    const countryQuery = useQuery<CountryGeoJSON>({
+        queryKey: ["country"],
+        queryFn: fetchCountry,
+        staleTime: Infinity,
+        enabled: loadCountryGeometry,
+    });
+
+    const secondaryEnabled = !deferSecondaryLayers || !loadCountryGeometry || !countryQuery.isLoading;
 
     const provincesQuery = useQuery<ProvinceGeoJSON[]>({
         queryKey: ["provinces"],
         queryFn: fetchProvinces,
         staleTime: Infinity,
+        enabled: secondaryEnabled,
     });
 
     const municityMetaQuery = useQuery<MunicityMeta[]>({
         queryKey: ["municities", "meta"],
         queryFn: fetchMunicitiesMeta,
         staleTime: Infinity,
+        enabled: secondaryEnabled,
     });
 
     const provincePsgcsToLoad = useMemo(() => {
@@ -70,20 +84,15 @@ export function useMapLayers(options: UseMapLayersOptions = {}): UseMapLayersRet
         queryKey: ["regions"],
         queryFn: fetchRegions,
         staleTime: Infinity,
+        enabled: secondaryEnabled,
     });
 
-    const countryQuery = useQuery<CountryGeoJSON>({
-        queryKey: ["country"],
-        queryFn: fetchCountry,
-        staleTime: Infinity,
-        enabled: loadCountryGeometry,
-    });
-
-    const loading =
-        provincesQuery.isLoading ||
-        municityMetaQuery.isLoading ||
-        regionsQuery.isLoading ||
-        (loadCountryGeometry && countryQuery.isLoading);
+    const loading = deferSecondaryLayers && loadCountryGeometry
+        ? countryQuery.isLoading
+        : provincesQuery.isLoading ||
+          municityMetaQuery.isLoading ||
+          regionsQuery.isLoading ||
+          (loadCountryGeometry && countryQuery.isLoading);
     const municitiesLoading = loadMunicitiesGeometry && municitiesGeometryQuery.isLoading;
     const error =
         provincesQuery.error ??
