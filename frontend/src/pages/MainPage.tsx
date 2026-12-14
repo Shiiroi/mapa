@@ -59,6 +59,7 @@ export default function MainPage() {
     const { provinces, municities, municityMeta, regions, country, loading, municitiesLoading, error } = useMapLayers({
         loadMunicitiesGeometry: mapLevel === "municipality",
         loadCountryGeometry: mapLevel === "country",
+        deferSecondaryLayers: !isPlaceDeepLink && mapLevel === "country",
         selectedRegionPsgc: download.selectedRegionPsgc,
         selectedProvincePsgc: download.selectedProvincePsgc,
     });

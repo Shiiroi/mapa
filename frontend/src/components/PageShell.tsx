@@ -95,7 +95,7 @@ export function PageShell({
                         <span className="hidden text-sm font-normal text-muted sm:inline">
                             Data, seen through the <span className="font-black uppercase text-accent">LENS</span>
                         </span>
-                        <img src="/lens.png" className="h-6 w-auto" alt="Lens Logo" />
+                        <img src="/lens.png" width={24} height={24} className="h-6 w-6" alt="Lens Logo" />
                     </Link>
 
                     <div className="flex items-center gap-3">
@@ -121,14 +121,14 @@ export function PageShell({
                             ))}
                         </nav>
 
-                        <div className="hidden items-center gap-2 border-l border-border-light pl-3 md:flex">
+                        <div className="hidden items-center gap-1 border-l border-border-light pl-2.5 md:flex">
                             {SOCIAL_LINKS.map((item) => (
                                 <a
                                     key={item.href}
                                     href={item.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-muted transition-colors hover:text-accent"
+                                    className="inline-flex h-7 w-7 items-center justify-center text-muted transition-colors hover:text-accent"
                                     aria-label={item.label}
                                     title={item.title}
                                 >

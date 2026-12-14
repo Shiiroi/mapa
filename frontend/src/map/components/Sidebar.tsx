@@ -210,7 +210,7 @@ export function Sidebar(props: SidebarProps) {
                         <h1 className="hidden sm:inline text-s text-muted font-normal">
                             Data, seen through the <span className="font-black text-accent uppercase">LENS</span>
                         </h1>
-                        <img src="/lens.png" className="h-6 w-auto" alt="Lens Logo" />
+                        <img src="/lens.png" width={24} height={24} className="h-6 w-6" alt="Lens Logo" />
                     </div>
                     <div className="flex items-center gap-2">
                         <span
@@ -219,12 +219,12 @@ export function Sidebar(props: SidebarProps) {
                         >
                             {selectedPlace ? selectedPlace.name : "Explore"}
                         </span>
-                        <div className="flex items-center gap-1.5 ml-0.5">
+                        <div className="flex items-center gap-1 ml-0.5">
                             <a
                                 href="https://www.facebook.com/share/16LuySJAGLA/?mibextid=wwXIfr"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted hover:text-accent transition-colors"
+                                className="inline-flex h-7 w-7 items-center justify-center text-muted hover:text-accent transition-colors"
                                 aria-label="mapaPH Facebook"
                                 title="mapaPH on Facebook"
                             >
@@ -236,7 +236,7 @@ export function Sidebar(props: SidebarProps) {
                                 href="https://www.instagram.com/mapaph.1030/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted hover:text-accent transition-colors"
+                                className="inline-flex h-7 w-7 items-center justify-center text-muted hover:text-accent transition-colors"
                                 aria-label="mapaPH Instagram"
                                 title="mapaPH on Instagram"
                             >
@@ -248,7 +248,7 @@ export function Sidebar(props: SidebarProps) {
                                 href="https://github.com/Shiiroi/mapa"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted hover:text-accent transition-colors"
+                                className="inline-flex h-7 w-7 items-center justify-center text-muted hover:text-accent transition-colors"
                                 aria-label="GitHub Repository"
                                 title="GitHub Repository"
                             >
@@ -366,22 +366,25 @@ export function Sidebar(props: SidebarProps) {
 
             <footer
                 className={cn(
-                    "shrink-0 border-t border-border bg-white px-4 py-2 flex flex-col items-center gap-1.5 select-none outline-none focus:outline-none lg:px-5",
+                    "shrink-0 border-t border-border bg-white px-4 py-1.5 flex flex-col items-center gap-0.5 select-none outline-none focus:outline-none lg:px-5",
                     isEffectivelyCollapsed ? "hidden lg:flex" : "",
                 )}
             >
                 <button
                     type="button"
                     onClick={() => setIsNotesModalOpen(true)}
-                    className="text-xs font-semibold text-muted hover:text-accent transition-colors outline-none focus:outline-none cursor-pointer uppercase tracking-wider text-[10px]"
+                    className="inline-flex min-h-7 items-center px-2 py-1 font-semibold text-muted hover:text-accent transition-colors outline-none focus:outline-none cursor-pointer uppercase tracking-wider text-[10px]"
                 >
                     Sources and Notes
                 </button>
-                <nav className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.8rem] leading-none text-muted opacity-50">
+                <nav className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-[0.8rem] leading-none text-muted opacity-60">
                     {complianceLinks.map((link, index) => (
-                        <span key={link.to} className="inline-flex items-center gap-x-2">
+                        <span key={link.to} className="inline-flex items-center gap-x-1">
                             {index > 0 && <span aria-hidden="true">•</span>}
-                            <NavLink to={link.to} className="transition-colors hover:text-primary hover:opacity-100">
+                            <NavLink
+                                to={link.to}
+                                className="inline-flex min-h-7 items-center px-1.5 py-1 transition-colors hover:text-primary hover:opacity-100"
+                            >
                                 {link.label}
                             </NavLink>
                         </span>
