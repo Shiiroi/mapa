@@ -13,7 +13,6 @@ import { CUSTOM_CSV_TEMPLATE, CUSTOM_SERIES_CSV_TEMPLATE, overlayFromParsedCsv, 
 import type { ResolvedPlace } from "../../utils/resolvePlace";
 import { dominantSeries, leadMargin, seriesLabel, seriesTotal } from "../../utils/seriesScale";
 
-// Import extracted sub-components
 import { DatasetToggle } from "./custom-sections/DatasetToggle";
 import { SeriesConfig } from "./custom-sections/SeriesConfig";
 
@@ -62,7 +61,6 @@ export function CustomTab({
         onOverlayChange(buildOverlayFromDataset(dataset, valuesQuery.data, psgcLevels, psgcLevelsByTier));
     }, [selectedDatasetId, valuesQuery.data, datasetsQuery.data, onOverlayChange, psgcLevels, psgcLevelsByTier]);
 
-    // Local file handlers and operations
     const handleToggleBuiltin = (dataset: CustomDataset, on: boolean) => {
         if (on) {
             setSelectedDatasetId(dataset.id);
@@ -355,8 +353,6 @@ export function CustomTab({
         </div>
     );
 }
-
-// --- Utilities ---
 
 function groupByCategory(datasets: CustomDataset[]): Map<string, CustomDataset[]> {
     const map = new Map<string, CustomDataset[]>();

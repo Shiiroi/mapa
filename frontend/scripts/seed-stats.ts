@@ -24,13 +24,11 @@ const supabase = createClient(supabaseUrl, serviceKey);
 
 type StatsRow = DivisionStatsFields & { psgc: string; geo_lvl?: string };
 
-// Load PDF land area mappings
 const PDF_LAND_AREA_JSON = path.join(__dirname, "../data-sets/data/clean/pdf_land_area.json");
 const pdfLandArea = fs.existsSync(PDF_LAND_AREA_JSON)
     ? (JSON.parse(fs.readFileSync(PDF_LAND_AREA_JSON, "utf8")) as Record<string, number>)
     : {};
 
-// Maps a geo_lvl code (Reg, Prov, City…) to the division_stats level string.
 function levelFromGeoLvl(geoLvl: string | undefined): string {
     switch (geoLvl) {
         case "Country":
@@ -51,15 +49,12 @@ function levelFromGeoLvl(geoLvl: string | undefined): string {
     }
 }
 
-// Projects an enriched geo row to division_stats. Only level + geometry-derived
-// area_km2 come from geo; population (and the derived density_2024 /
-// pct_change_2020_2024) are owned by seed-pop from the census CSV.
+// Only level and area_km2 come from geo; population and derived fields are owned by seed-pop.
 function toDbRow(row: StatsRow): Record<string, unknown> {
     const psgc = row.psgc;
     
     let area = pdfLandArea[psgc];
     if (area === undefined || area === null || area <= 0) {
-        // Fall back to computing geodesic area from geometry
         const computedArea = geoAreaKm2((row as unknown as { geometry: Geometry }).geometry);
         if (computedArea != null && computedArea > 0) {
             area = computedArea;
@@ -90,7 +85,6 @@ async function upsertChunk(rows: Record<string, unknown>[]) {
     if (error) throw new Error(error.message);
 }
 
-// Collects stats from all geo files (deduped by psgc) and upserts division_stats.
 async function main() {
     console.log("Seeding division_stats from data-sets/geo…");
     const allRows: Record<string, unknown>[] = [];

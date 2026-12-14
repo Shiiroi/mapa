@@ -5,7 +5,7 @@
 - **Region, province, municipality GeoJSON (re-keyed to PSGC):** [faeldon/philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT © James Faeldon)
 - **Barangay + country shapefiles (Adm0, Adm4):** [altcoder/philippines-psgc-shapefiles](https://github.com/altcoder/philippines-psgc-shapefiles) (MIT © James Faeldon)
 
-## Statistical Citations
+## Statistical & Reference Citations
 
 - **Administrative Boundaries & Spatial Codes**
   - Citation: [Philippine Statistics Authority (PSA). PSGC 1Q 2026 Publication Datafile.](https://psa.gov.ph/classification/psgc/node/1684083211)
@@ -21,12 +21,14 @@
   - Citation: [Commission on Elections (COMELEC). 2022 National and Local Elections Results Transparency Portal.](https://2022electionresults.comelec.gov.ph/#/dashboard)
 - **Geospatial Baseline Area & Density Metric Spine**
   - Citation: [Philippine Statistics Authority (PSA). Population, Land Area, Population Density, and Percent Change in Population Density of the Philippines by Region, Province/Highly Urbanized City, and City/Municipality: 2010, 2015, and 2020.](https://psa.gov.ph/system/files/phcd/2022-12/2010-2015-2020%2520Population%2520Density_Table%2520A_Using%25202013%2520Land%2520Areas_12%2520July%25202021.pdf)
+- **Postal Codes (ZIP Directory)**
+  - Citation: Philippine Postal Corporation (PHLPost). Official PHLPost 4-Digit Postal Directory (`frontend/data-sets/data/clean/philippine-zip-codes.json`, 2,139 entries, surfaced in pre-rendered place dossiers).
 
-Full third-party license texts are in [`NOTICE.md`](../NOTICE.md). Mapa re-keys, links, corrects, and packages these datasets; it does not claim ownership of the underlying boundary or statistical data.
+Full third-party license texts are in [`NOTICE.md`](../NOTICE.md). Lens re-keys, links, corrects, and packages these datasets; it does not claim ownership of the underlying boundary or statistical data.
 
-## 📊 Land Area & Population Density
+## Land Area & Population Density
 
-- **National to Municipal Levels:** Land area data utilizes the exact statutory values from the official **Philippine Statistics Authority (PSA)** [2010-2015-2020 Population Density (Table A using 2013 Land Areas)](https://psa.gov.ph/system/files/phcd/2022-12/2010-2015-2020%2520Population%2520Density_Table%2520A_Using%25202013%2520Land%2520Areas_12%2520July%25202021.pdf) publication. No data approximations are performed on these tiers.
+- **National to Municipal Levels:** Land area data uses the exact statutory values from the official **Philippine Statistics Authority (PSA)** [2010-2015-2020 Population Density (Table A using 2013 Land Areas)](https://psa.gov.ph/system/files/phcd/2022-12/2010-2015-2020%2520Population%2520Density_Table%2520A_Using%25202013%2520Land%2520Areas_12%2520July%25202021.pdf) publication. No data approximations are performed on these tiers.
 - **Barangay Level:** Computationally approximated from geometric boundaries due to an absence of granular breakdown in the official source document.
 
 ## Notes & Disclosures
@@ -56,6 +58,6 @@ Full third-party license texts are in [`NOTICE.md`](../NOTICE.md). Mapa re-keys,
 
 ## Data corrections
 
-Open datasets and shapefile joins occasionally have gaps or code mismatches. Mapa applies deterministic corrections before committing GeoJSON; see [`DATA_CORRECTIONS.md`](../DATA_CORRECTIONS.md) for details. Current result: 42,000 of 42,017 barangay features matched or merged.
+Open datasets and shapefile joins occasionally have gaps or code mismatches. Lens applies deterministic corrections before committing GeoJSON; see [`DATA_CORRECTIONS.md`](../DATA_CORRECTIONS.md) for details. Current result: 42,000 of 42,017 barangay features matched or merged.
 
 Back to [README](../README.md).

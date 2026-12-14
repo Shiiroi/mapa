@@ -64,7 +64,6 @@ export function TopDistributionBar({
     const [selectedKey, setSelectedKey] = useState<MetricKey>("pop_2024");
     const [tooltip, setTooltip] = useState<TooltipData | null>(null);
 
-    // 1. Resolve child sub-levels
     const { subLevels, title } = useMemo(() => {
         let subLevels: (Region | ProvinceGeoJSON | MunicityMeta | BarangayGeoJSON)[] = [];
         let title = "";
@@ -96,7 +95,6 @@ export function TopDistributionBar({
         return METRICS.find((m) => m.key === selectedKey) || METRICS[0];
     }, [selectedKey]);
 
-    // 2. Prepare items for active metric
     const chartData = useMemo(() => {
         const validItems = subLevels
             .map((item) => ({
@@ -107,7 +105,6 @@ export function TopDistributionBar({
 
         if (validItems.length === 0) return null;
 
-        // Sort descending
         validItems.sort((a, b) => b.value - a.value);
 
         const limit = level === "country" || level === "region" ? 10 : 5;

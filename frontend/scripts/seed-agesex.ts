@@ -28,7 +28,6 @@ function chunks<T>(arr: T[], size: number): T[][] {
     return out;
 }
 
-// Loads all existing division_stats psgcs (paginated past the 1k cap).
 async function fetchAllDivisionPsgc(): Promise<Set<string>> {
     const set = new Set<string>();
     const pageSize = 1000;
@@ -47,7 +46,6 @@ async function fetchAllDivisionPsgc(): Promise<Set<string>> {
     return set;
 }
 
-// Upserts 2020 household age/sex fields onto existing division_stats rows.
 async function main() {
     if (!fs.existsSync(AGESEX_CSV)) {
         console.error(`Missing ${AGESEX_CSV}.`);

@@ -1,7 +1,4 @@
-/**
- * Hook to sync map state to URL with strict loop prevention.
- * Constructs deep URL paths based on active region, province, municipality, and barangay.
- */
+// Syncs active region, province, municipality, and barangay selections back to the URL.
 
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -84,7 +81,6 @@ export function useStateToUrlSync({
             }
         }
 
-        // Only update if we successfully resolved a target path and it differs from current pathname
         if (targetPath && window.location.pathname !== targetPath) {
             lastNavigatedPathRef.current = targetPath;
             navigate(targetPath, { replace: true });

@@ -4,10 +4,7 @@ export const NO_DATA_COLOR = "#d1d5db";
 
 export type ScaleLevel = "region" | "province" | "municipality" | "barangay";
 
-/**
- * Low → high density heat ramp (green → yellow → orange → red → magenta),
- * sampled from the full 17-color ramp to 8 buckets.
- */
+// 17-color green -> magenta ramp, sampled down to 8 buckets.
 export const DENSITY_RAMP = [
     "#1a9850",
     "#4cb05a",
@@ -35,10 +32,7 @@ function sampleRamp(n: number): string[] {
 
 export const DENSITY_RAMP_8 = sampleRamp(8);
 
-/**
- * Upper-bound breaks per view level (7 breaks → 8 buckets), per km².
- * Log-Jenks natural breaks snapped to m × 5 × 10ⁿ nice numbers.
- */
+// Log-Jenks breaks per level (people/km2) snapped to m * 5 * 10^n numbers.
 export const DENSITY_BREAKS_BY_LEVEL: Record<ScaleLevel, number[]> = {
     region: [100, 150, 250, 350, 450, 750, 1_000],
     province: [95, 200, 300, 450, 750, 1_500, 3_500],
@@ -65,7 +59,6 @@ function densityBucketIndex(value: number, breaks: number[]): number {
     return DENSITY_RAMP_8.length - 1;
 }
 
-// Heat-ramp color for a density value using the per-level breaks, or no-data gray.
 export function colorForDensity(
     value: number | null | undefined,
     level: ScaleLevel,
@@ -75,7 +68,6 @@ export function colorForDensity(
     return DENSITY_RAMP_8[densityBucketIndex(value, breaks)];
 }
 
-/** Discrete legend rows, low → high density (≤ / range / > per bucket). */
 export function densityLegendItems(level: ScaleLevel): LegendItem[] {
     const breaks = DENSITY_BREAKS_BY_LEVEL[level];
     const items: LegendItem[] = [];

@@ -2,7 +2,6 @@
 
 import type { AgeSexBand } from "../types";
 
-// Reads the lower-bound age from a PSA band label, e.g. "65 - 69" gives 65.
 export function bandLowerAge(age: string): number {
     const m = age.match(/\d+/);
     return m ? Number(m[0]) : 0;
@@ -15,7 +14,6 @@ export interface BroadAgeGroups {
     total: number;
 }
 
-// Folds the 5-year bands into young (0-14), working-age (15-64), and senior (65+) totals.
 export function broadAgeGroups(bands: AgeSexBand[]): BroadAgeGroups {
     let young = 0;
     let working = 0;

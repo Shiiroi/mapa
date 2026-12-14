@@ -1,9 +1,4 @@
-// Seeds the built-in "2022 President" dataset from the official COMELEC-derived
-// CSV (scripts/map-comelec-president.ts output).
-//
-// Uses the all-tiers file (region + province + city/municipality + barangay)
-// so the built-in overlay behaves like uploading elections_2022_president_all.csv.
-// Re-run after map:comelec to pick up newly scraped barangays (upsert, no reset).
+// Seeds the built-in "2022 President" dataset from elections_2022_president_all.csv (upsert, no reset).
 
 import { createClient } from "@supabase/supabase-js";
 import { parse } from "csv-parse/sync";
@@ -30,12 +25,10 @@ interface SeriesDef {
     color?: string;
 }
 
-// Turns a candidate display label into a stable series key (spaces → underscores).
 function seriesKeyFromLabel(label: string): string {
     return label.trim().replace(/\s+/g, "_");
 }
 
-/** Split a COMELEC CSV into # directive lines and data lines. */
 function splitCsv(text: string): { directives: string[]; dataLines: string[] } {
     const directives: string[] = [];
     const dataLines: string[] = [];
@@ -48,7 +41,6 @@ function splitCsv(text: string): { directives: string[]; dataLines: string[] } {
     return { directives, dataLines };
 }
 
-/** Parse "# colors: Name=#hex; …" into a label -> hex map. */
 function parseColors(directives: string[]): Record<string, string> {
     const line = directives.find((d) => /^#\s*colors\s*:/i.test(d));
     if (!line) return {};
@@ -70,7 +62,6 @@ function chunks<T>(arr: T[], size: number): T[][] {
     return out;
 }
 
-// Seeds the built-in 2022 President series dataset and its per-PSGC values from the CSV.
 async function main() {
     if (!fs.existsSync(CSV_PATH)) {
         console.error(`Missing ${CSV_PATH}. Run: npm run map:comelec`);
@@ -151,14 +142,7 @@ async function main() {
     // NCR (1300000000) may appear as both region and province in the all CSV; keep one row per PSGC.
     const deduped = [...new Map(values.map((row) => [row.psgc, row])).values()];
 
-    // Revert back to upserting directly without clearing/deleting, supporting incremental/staged runs
-    // console.log(`Clearing existing values for dataset ${DATASET.id}…`);
-    // const { error: delErr } = await supabase
-    //     .from("custom_dataset_values")
-    //     .delete()
-    //     .eq("dataset_id", DATASET.id);
-    // if (delErr) throw new Error(delErr.message);
-
+    // Upsert without deleting existing rows so staged regional runs accumulate.
     console.log(`Upserting ${deduped.length} values…`);
     for (const batch of chunks(deduped, 200)) {
         const { error } = await supabase

@@ -176,13 +176,11 @@ def main():
         
         psgc = None
         
-        # 1. Match country
         if ns in country_strict:
             psgc = country_strict[ns]
         elif nl in country_loose:
             psgc = country_loose[nl]
-            
-        # 2. Match region
+
         if not psgc:
             if ns in regions_strict:
                 psgc = regions_strict[ns]
@@ -197,7 +195,6 @@ def main():
                 current_reg_psgc = psgc
                 current_prov_psgc = None
         else:
-            # 3. Match province
             prov_match = None
             if 'CITY' not in name.upper():
                 for p_psgc, p_info in provinces.items():
@@ -222,7 +219,6 @@ def main():
             elif nl == 'RIZAL' and current_prov_psgc == '1705300000':
                 psgc = '1705323000'
             else:
-                # 3. Match municipality
                 candidates = []
                 if ns in municities_strict: candidates.extend(municities_strict[ns])
                 if nl in municities_loose:
@@ -265,12 +261,10 @@ def main():
     mapped['1800000000'] = round(total_nir_area, 2)
     print(f"  Negros Island Region (NIR) area: {mapped['1800000000']} km²")
 
-    # 6. Save to JSON file
     print(f"Saving mappings to {OUT_JSON}...")
     with open(OUT_JSON, 'w') as f:
         json.dump(mapped, f, indent=4)
 
-    # 7. Print final statistics
     unmapped_count = 0
     for psgc, (lvl, name) in all_spine.items():
         if psgc not in mapped:

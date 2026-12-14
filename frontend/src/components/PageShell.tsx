@@ -75,9 +75,6 @@ export interface PageShellProps {
     children: ReactNode;
 }
 
-/**
- * Shared sharp, square document layout matching the main Lens map sidebar theme.
- */
 export function PageShell({
     breadcrumb,
     eyebrow,
@@ -250,9 +247,6 @@ export interface PageIndexProps {
     toolbarSlot?: ReactNode;
 }
 
-/**
- * Square table-of-contents directory block for quick section navigation.
- */
 export function PageIndex({ title = "Contents", items, headerSlot, toolbarSlot }: PageIndexProps) {
     return (
         <nav aria-label={title} className="border border-border bg-white rounded-none">
@@ -292,9 +286,6 @@ export interface PageSectionProps {
     children: ReactNode;
 }
 
-/**
- * Uniform square content section with surface title header strip and sharp border.
- */
 export function PageSection({ id, index, title, children }: PageSectionProps) {
     return (
         <section id={id} className="scroll-mt-20 border border-border bg-white rounded-none">

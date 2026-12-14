@@ -1,8 +1,4 @@
-/**
- * Hook to sync URL path to map state with strict loop prevention.
- * Parses hierarchical paths (/{region}/{province}/{municipality}/{barangay})
- * and updates selection state accordingly.
- */
+// Syncs hierarchical URL paths (/{region}/{province}/{municipality}/{barangay}) to map selection state.
 
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -57,7 +53,6 @@ export function useUrlToStateSync({
 
         const segments = pathname.split("/").filter(Boolean);
 
-        // Root path: reset to country view
         if (segments.length === 0) {
             lastSyncedPathRef.current = pathname;
             onSetLevel("country");
@@ -120,7 +115,6 @@ export function useUrlToStateSync({
             }
         }
 
-        // 1. Resolve Region
         const regSlug = segments[0].toLowerCase();
         const region = regions.find((r) => slugify(r.name) === regSlug);
         if (!region) {
@@ -144,7 +138,6 @@ export function useUrlToStateSync({
             return;
         }
 
-        // 2. Resolve Province
         const provSlug = segments[1].toLowerCase();
         const province = provinces.find((p) => p.region_psgc === region.psgc && slugify(p.name) === provSlug);
         if (!province) {
@@ -169,7 +162,6 @@ export function useUrlToStateSync({
             return;
         }
 
-        // 3. Resolve Municipality
         const muniSlug = segments[2].toLowerCase();
         let muni = municityMeta.find((m) => m.province_psgc === province.psgc && slugify(m.name) === muniSlug);
         if (!muni) {
@@ -204,7 +196,6 @@ export function useUrlToStateSync({
             return;
         }
 
-        // 4. Resolve Barangay
         const bgySlug = segments[3].toLowerCase();
         
         // If barangays list is still loading, set parent state to enable the query and wait

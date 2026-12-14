@@ -253,8 +253,6 @@ export function IndexSidebar({
     );
 }
 
-// --- Top-Level Unified Dashboard Layout Component ---
-
 interface MapDashboardProps {
     level: MapLevel;
     regions: Region[];

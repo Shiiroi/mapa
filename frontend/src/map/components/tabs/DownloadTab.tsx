@@ -1,12 +1,9 @@
-// Sidebar: scope pickers, download trigger, and attribution. View level is
-// chosen on the map overlay (MapPanel).
+// Download sidebar tab: scope pickers, export trigger, and boundary update notes.
 
 import { cn } from "../../../lib/cn";
 import type { MapLevel } from "../../constants";
 import type { ExportKind } from "../../hooks/useMapDownload";
 import type { BarangayGeoJSON, MunicityMeta, ProvinceGeoJSON, Region } from "../../types";
-
-// Import extracted sub-component
 import { SelectField } from "./download-sections/SelectField";
 
 interface DownloadTabProps {
@@ -35,7 +32,6 @@ interface DownloadTabProps {
     error: string | null;
 }
 
-// Per level: export target options.
 const EXPORT_OPTIONS: Partial<Record<MapLevel, { kind: ExportKind; label: string }[]>> = {
     region: [
         { kind: "self", label: "Region outline" },
@@ -80,8 +76,6 @@ export function DownloadTab({
     const filteredProvinces = regionFilterPsgc ? provinces.filter((p) => p.region_psgc === regionFilterPsgc) : provinces;
 
     const filteredMunis = provinceFilterPsgc ? municityMeta.filter((m) => m.province_psgc === provinceFilterPsgc) : municityMeta;
-
-    // --- Scope Sub-Renderers ---
 
     const renderCountryScope = () => <p className="text-sm text-primary">Whole Philippines administrative boundary as a single GeoJSON shape</p>;
 

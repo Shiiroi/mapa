@@ -39,7 +39,6 @@ export function SubLevelDataTable({
 }: SubLevelDataTableProps) {
     const [sorting, setSorting] = useState<SortingState>([]);
 
-    // Resolve which sub-level list we need to show
     const { subLevels, subLevelType, title } = useMemo(() => {
         let subLevels: SubLevelRow[] = [];
         let subLevelType: MapLevel = "region";
@@ -117,7 +116,6 @@ export function SubLevelDataTable({
         return hrefs;
     }, [subLevels, subLevelType, regions, provinces, municityMeta, selectedMunicityPsgc]);
 
-    // Define TanStack Table Columns with strict type safety
     const columns = useMemo<ColumnDef<SubLevelRow, unknown>[]>(() => {
         const cols: ColumnDef<SubLevelRow, unknown>[] = [
             {

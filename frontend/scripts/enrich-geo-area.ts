@@ -33,12 +33,11 @@ function main() {
     console.log("Loading PDF land area mappings...");
     const pdfLandArea = JSON.parse(fs.readFileSync(PDF_LAND_AREA_JSON, "utf8")) as Record<string, number>;
 
-    // Helper to enrich a single element
     function enrichElement(el: GeoElement) {
         const psgc = el.psgc;
         let area = pdfLandArea[psgc];
         if (area === undefined || area === null || area <= 0) {
-            // Fall back to computing geodesic area from geometry
+            // Fall back to geodesic area when no statutory Table A area is mapped (e.g. barangays).
             const computedArea = geoAreaKm2(el.geometry);
             if (computedArea != null && computedArea > 0) {
                 area = computedArea;
@@ -50,7 +49,6 @@ function main() {
         el.density_2024 = computeDensity(el.pop_2024, el.area_km2);
     }
 
-    // Helper to enrich a file (can be a single object or an array of objects)
     function enrichFile(filePath: string) {
         if (!fs.existsSync(filePath)) {
             console.warn(`File does not exist: ${filePath}`);
@@ -68,20 +66,12 @@ function main() {
     }
 
     console.log("Enriching geographic files...");
-    
-    // 1. Country
+
     enrichFile(path.join(GEO_DIR, "country.json"));
-    
-    // 2. Regions
     enrichFile(path.join(GEO_DIR, "regions.json"));
-    
-    // 3. Provinces
     enrichFile(path.join(GEO_DIR, "provinces.json"));
-    
-    // 4. Municipalities meta
     enrichFile(path.join(MUNI_DIR, "meta.json"));
 
-    // 5. Province geometry files
     const manifestPath = path.join(MUNI_DIR, "manifest.json");
     if (fs.existsSync(manifestPath)) {
         const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { provincePsgcs: string[] };

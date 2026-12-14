@@ -237,14 +237,7 @@ export function attachStats<T extends { psgc: string; correspondence?: string | 
     const hist = resolveHistoricalPop(psgc, correspondence, ctx.histByPsgc, ctx.histByCorrespondence);
     const pop_2024 = popRow?.pop_2024 ?? null;
     
-    // Old geometry-based area and density calculation logic (commented out for backward compatibility):
-    /*
-    const area_km2 = existingArea ?? geoAreaKm2(row.geometry as Geometry | undefined);
-    const density_2024 = computeDensity(pop_2024, area_km2);
-    */
-
-    // Active calculations: PDF-derived area is loaded from the files enriched by enrich-geo-area.ts.
-    // If not present in JSON/existingArea, it falls back to geometry-derived area.
+    // Prefer PDF-derived statutory area when enriched; fall back to geodesic area.
     const area_km2 = existingArea ?? geoAreaKm2(row.geometry as Geometry | undefined);
     const density_2024 = computeDensity(pop_2024, area_km2);
 
@@ -269,7 +262,6 @@ export function attachStats<T extends { psgc: string; correspondence?: string | 
     };
 }
 
-// Returns just the stats fields (no geometry) for DB seeding, normalizing nulls.
 export function stripGeometryStats(row: DivisionStatsFields): DivisionStatsFields {
     return {
         pop_2010: row.pop_2010 ?? null,

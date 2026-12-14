@@ -3,9 +3,10 @@
 ## Prerequisites
 
 - Node.js 20+
-- pnpm
-- Python 3.11+ (optional — only for the COMELEC election scraper)
+- pnpm 9+
 - A Supabase project
+- A Cloudflare R2 bucket (used by `pnpm setup` and `pnpm restore`, or use Supabase Storage directly via `pnpm upload:geo`)
+- Python 3.11+ (optional; only required to regenerate `popcen_2010_2024.csv`, `pdf_land_area.json`, or COMELEC election scrapes)
 
 ## 1. Install
 
@@ -14,7 +15,7 @@ cd frontend
 pnpm install
 ```
 
-For the COMELEC scraper (optional):
+For the optional Python scripts (`convert:pop`, `convert:area`, `scrape:comelec`):
 
 ```bash
 cd frontend/scripts/py
@@ -24,7 +25,21 @@ python3 -m venv .venv
 
 ## 2. Environment
 
-Create `frontend/.env`:
+Create `frontend/.env` using `frontend/.env.example` as a starting point:
+
+| Variable | Used by | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| `VITE_SUPABASE_URL` | Frontend & scripts | Yes | Supabase project URL (`SUPABASE_URL` is also accepted by CLI scripts). |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Frontend | Yes | Public anon/publishable key for read-only browser queries. |
+| `SUPABASE_SERVICE_ROLE_KEY` | CLI scripts | For seeding/geo upload | Service role key for `seed:*`, `db:*`, and `upload:geo`. Never expose to the client. |
+| `VITE_GEO_CDN_URL` | Frontend | Optional | Public Cloudflare R2 CDN base URL (without trailing slash). |
+| `R2_ACCOUNT_ID` | `upload:r2` | For R2 upload | Cloudflare account ID. |
+| `R2_ACCESS_KEY_ID` | `upload:r2` | For R2 upload | R2 S3-compatible access key ID. |
+| `R2_SECRET_ACCESS_KEY` | `upload:r2` | For R2 upload | R2 S3-compatible secret access key. |
+| `R2_BUCKET` | `upload:r2` | Optional | R2 bucket name (defaults to `mapa-geo`). |
+| `SKIP_EXISTING` | `upload:geo` | Optional | Set to `1` to skip files already in Supabase Storage with matching byte size. |
+
+Note: `frontend/.env.example` also lists `SUPABASE_DB_URL` and `CLOUDFLARE_API_TOKEN`, which are not read by any script or runtime module in the current codebase.
 
 ```bash
 VITE_SUPABASE_URL=https://<your-project>.supabase.co
@@ -32,76 +47,110 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<your-anon-or-publishable-key>
 
 # Server-side scripts only (never expose to the client)
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
+
+# Cloudflare R2 CDN (required for pnpm upload:r2 / setup / restore)
+VITE_GEO_CDN_URL=https://pub-<your-bucket-id>.r2.dev
+R2_ACCOUNT_ID=<your-cloudflare-account-id>
+R2_ACCESS_KEY_ID=<your-r2-access-key-id>
+R2_SECRET_ACCESS_KEY=<your-r2-secret-access-key>
+R2_BUCKET=mapa-geo
 ```
+
+If deploying your own Vercel instance with a different R2 bucket, also update the `/geo-cdn/:path*` rewrite destination in [`frontend/vercel.json`](../frontend/vercel.json).
 
 ## 3. Apply database schema
 
-Run the migrations in `supabase/migrations/` against your Supabase project.
+Run the SQL migrations in `supabase/migrations/` in filename order against your Supabase project.
 
 ## 4. Seed database and upload geo
 
-Clean — seeds from source CSVs; recommended for self-hosters who want transparent, reproducible data:
+**Clean seed** (seeds from source CSVs; recommended for reproducible builds):
 
 ```bash
 cd frontend
 pnpm setup
 ```
 
-`setup` runs `upload:geo` then `seed:all`, reading `data-sets/geo/` and `data-sets/data/clean/*.csv`.
+`setup` runs `upload:r2` then `seed:all`, reading `data-sets/geo/` and `data-sets/data/clean/*.csv`.
 
-Restore — mirrors the database from committed CSV snapshots; faster for a clone:
+**Restore from backup** (mirrors the database from committed CSV snapshots; faster):
 
 ```bash
 cd frontend
 pnpm restore
 ```
 
-`restore` runs `upload:geo` then `db:restore`, reading `data-sets/backup/<table>.csv`.
+`restore` runs `upload:r2` then `db:restore`, reading `data-sets/backup/<table>.csv`.
 
-| Command             | What it does                                       |
-| ------------------- | -------------------------------------------------- |
-| `pnpm setup`        | Upload geo + seed from clean source data           |
-| `pnpm restore`      | Upload geo + restore from `data-sets/backup/*.csv` |
-| `pnpm seed:all`     | Seed Postgres only (no geo upload)                 |
-| `pnpm upload:geo`   | Upload `data-sets/geo/**` to Supabase Storage      |
-| `pnpm convert:area` | Extract land area from Table A PDF to JSON         |
-| `pnpm enrich:area`  | Enrich GeoJSON files with PDF land areas           |
-| `pnpm db:export`    | Dump current DB to `data-sets/backup/*.csv`        |
-| `pnpm db:restore`   | Restore Postgres from backup CSVs only             |
+If you do not use Cloudflare R2 and want to serve geometry solely from Supabase Storage's `geo` bucket, run `pnpm upload:geo` in place of `upload:r2`:
 
-Individual seeders, for partial updates: `seed:db`, `seed:bgy`, `seed:stats`, `seed:pop`, `seed:agesex`, `seed:gdp`, `seed:afr`, `seed:custom-elections`.
+```bash
+cd frontend
+pnpm upload:geo && pnpm seed:all
+# or: pnpm upload:geo && pnpm db:restore
+```
 
-Land area at the country, region, province, and city/municipality levels uses statutory values from the official PSA Table A publication. To extract and compile these areas, run `pnpm convert:area`, then `pnpm enrich:area` to update the local GeoJSON dataset files. These values are seeded to the database when running `pnpm setup` or `pnpm seed:stats`.
+| Command | What it does |
+| :--- | :--- |
+| `pnpm setup` | Upload geo to R2 + seed Postgres from clean source data |
+| `pnpm restore` | Upload geo to R2 + restore Postgres from `data-sets/backup/*.csv` |
+| `pnpm seed:all` | Seed Postgres only (no geo upload) |
+| `pnpm upload:r2` | Gzip-compress and upload `data-sets/geo/**` to Cloudflare R2 |
+| `pnpm upload:geo` | Upload `data-sets/geo/**` to Supabase Storage `geo` bucket (`SKIP_EXISTING=1` supported) |
+| `pnpm convert:pop` | Rebuild `data-sets/data/clean/popcen_2010_2024.csv` from PSA source workbooks |
+| `pnpm convert:area` | Extract statutory land areas from PSA Table A PDF to `pdf_land_area.json` |
+| `pnpm enrich:area` | Write `pdf_land_area.json` values (with geodesic fallback) into `data-sets/geo/**` |
+| `pnpm db:export` | Dump all 7 Postgres tables to `data-sets/backup/*.csv` |
+| `pnpm db:restore` | Restore Postgres from `data-sets/backup/*.csv` |
+| `pnpm scrape:comelec` | Crawl 2022 COMELEC transparency portal into `scripts/py/data/` |
+| `pnpm map:comelec` | Aggregate COMELEC scrape into `data-sets/data/clean/elections_2022_president_all.csv` |
+| `pnpm build` | Typecheck (`tsc -b`), generate sitemap/legacy routes, build bundle, and prerender 1,749 routes |
+| `pnpm lint` | Run ESLint |
+| `pnpm preview` | Preview built `dist/` bundle locally |
 
-Population is owned by `seed:pop`, which reads `data-sets/data/clean/popcen_2010_2024.csv` (2010/2015/2020/2024 census counts down to city/municipality, plus 2024 down to barangay) and recomputes `density_2024` and `pct_change_2020_2024`. That CSV is regenerated from the two PSA workbooks in `data-sets/source/` with `pnpm convert:pop`; run it after `seed:stats`, which owns statutory/geometry-derived `area_km2`.
+Individual seeders for partial updates: `seed:db`, `seed:bgy`, `seed:stats`, `seed:pop`, `seed:agesex`, `seed:gdp`, `seed:afr`, `seed:custom-elections`.
 
-`setup` needs `data-sets/geo/` and `data-sets/data/clean/`; `restore` needs `data-sets/geo/` and `data-sets/backup/`. `data-sets/data/raw/` and `data-sets/source/` are provenance only.
+Land area at the country, region, province, and city/municipality levels uses statutory values from the official PSA Table A publication. Run `pnpm convert:area` then `pnpm enrich:area` to refresh `data-sets/geo/` from `area.pdf`, then seed with `pnpm seed:stats`.
 
-## 5. Run the app
+Population is owned by `seed:pop`, which reads `data-sets/data/clean/popcen_2010_2024.csv` (2010/2015/2020/2024 census counts down to city/municipality, plus 2024 down to barangay) and recomputes `density_2024` and `pct_change_2020_2024`. Run `seed:pop` after `seed:stats`, which owns `area_km2`.
+
+`setup` needs `data-sets/geo/` and `data-sets/data/clean/`; `restore` needs `data-sets/geo/` and `data-sets/backup/`. `data-sets/data/raw/` and `data-sets/source/` are provenance only (though `generate-sitemap.ts` and `prerender.ts` read `data-sets/data/clean/` and `data-sets/data/raw/psgc.csv` at build time).
+
+## 5. Run and build the app
 
 ```bash
 pnpm dev
 ```
 
+Open `http://localhost:5173`. To verify production output with prerendered HTML dossiers:
+
+```bash
+pnpm build
+pnpm preview
+```
+
 ## Data pipeline overview
 
-```
-data-sets/source/*.xlsx        # PSA source workbooks (provenance)
-        │   convert:pop ──► data-sets/data/clean/popcen_2010_2024.csv
-        ▼
-data-sets/geo/                 # Boundaries + geometry-derived area (committed)
-data-sets/data/clean/*.csv     # PSGC-keyed stats overlays (committed)
+```text
+data-sets/source/*.xlsx / area.pdf     # PSA source workbooks & Table A PDF
+        ├── convert:pop  ──► data-sets/data/clean/popcen_2010_2024.csv
+        └── convert:area ──► data-sets/data/clean/pdf_land_area.json ──► enrich:area
+                                                                              │
+data-sets/geo/                         # Boundaries + area (committed) ◄──────┘
+data-sets/data/clean/*.csv / *.json    # PSGC-keyed overlays & PHLPost ZIP codes (committed)
         │
-        ├── seed:db / seed:bgy / seed:stats / seed:pop / seed:agesex / seed:gdp / seed:afr
-        │       └──► Postgres (metadata + division_stats + custom_datasets)
+        ├── seed:db / seed:bgy / seed:stats / seed:pop / seed:agesex / seed:gdp / seed:afr / seed:custom-elections
+        │       └──► Postgres (metadata + division_stats + custom_datasets + custom_dataset_values)
         │
-        └── upload:geo ────────► Supabase Storage (CDN)
+        ├── upload:r2  ──► Cloudflare R2 (primary CDN, gzipped)
+        ├── upload:geo ──► Supabase Storage geo bucket (fallback origin)
+        └── pnpm build ──► public/sitemap.xml + api/legacy-routes.js + dist/ (prerendered HTML)
 
 Optional regeneration (elections):
-  scrape:comelec → map:comelec → data-sets/data/clean/elections_2022_president_all.csv → seed:custom-elections → db:export
+  scrape:comelec -> map:comelec -> data-sets/data/clean/elections_2022_president_all.csv -> seed:custom-elections -> db:export
 
 Backup snapshot:
-  db:export → data-sets/backup/*.csv  (refresh after DB changes; used by pnpm restore)
+  db:export -> data-sets/backup/*.csv  (refresh after DB changes; used by pnpm restore)
 ```
 
 GDP values use PSA constant 2018 prices (real terms), which are appropriate for trend lines and growth rates.
@@ -110,13 +159,13 @@ Boundaries are split into per-province and per-municity files with manifest inde
 
 ## Regenerating election data from scratch (optional)
 
-The repository ships with pre-built 2022 presidential election results, so **no scraping is required** for a standard deployment — `pnpm setup` or `pnpm restore` loads them automatically. Details on how that data was assembled are in [GEOJSON_FORMAT.md](./GEOJSON_FORMAT.md#2022-presidential-election-data).
+The repository ships with pre-built 2022 presidential election results, so no scraping is required for a standard deployment; `pnpm setup` or `pnpm restore` loads them automatically. Details on how that data was assembled are in [GEOJSON_FORMAT.md](./GEOJSON_FORMAT.md#2022-presidential-election-data).
 
 If you want to re-scrape and rebuild it yourself, Python 3.11+ and the scraper virtualenv are required (see Prerequisites above).
 
 ### 1. Fast Scrape (Regions, Provinces, Cities/Municipalities only)
 
-By default, the scraper runs to the city/municipality tier (`--max-rank citymun`). This is a **fast crawl** taking only a few minutes. Because municipality COCs contain the fully aggregated votes of all underlying barangays, this is all that is required to generate 100% complete presidential maps for region, province, and city/municipality levels:
+By default, the scraper runs to the city/municipality tier (`--max-rank citymun`). This is a fast crawl taking only a few minutes. Because municipality COCs contain the aggregated votes of all underlying barangays, this is sufficient for region, province, and city/municipality maps:
 
 ```bash
 cd frontend
@@ -130,7 +179,7 @@ pnpm db:export                 # refresh committed database backup snapshot
 
 ### 2. Heavy Scrape (Barangays & Precincts)
 
-If you need detailed spatial shading inside the **Barangay** view tier, execute the heavy scraper with `--max-rank barangay`. This crawls all individual clustered-precinct JSON files, taking several hours and requiring ~3.3GB of space:
+If you need spatial shading inside the **Barangay** view tier, pass `--max-rank barangay`. This crawls individual clustered-precinct JSON files, taking several hours and ~3.3 GB of disk space:
 
 ```bash
 cd frontend
@@ -142,7 +191,7 @@ pnpm map:comelec && pnpm seed:custom-elections && pnpm db:export
 
 ### 3. Staged Scrape by Region
 
-Because the scraper is **resumable** (it automatically skips files already present on disk), you can stage the heavy barangay crawl one region at a time:
+Because the scraper is resumable (it skips files already present on disk), you can stage the heavy barangay crawl one region at a time:
 
 ```bash
 cd frontend
