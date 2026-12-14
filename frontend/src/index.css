@@ -48,6 +48,14 @@
     }
 }
 
+/* Reserve the exact map workspace height before React hydrates so the prerendered
+   place dossier does not shift downward by 88dvh on initial load (prevents CLS). */
+#root:has(+ #lens-place-dossier:not([hidden])) {
+    height: 88dvh;
+    min-height: 540px;
+    background: var(--color-surface);
+}
+
 .lens-dossier {
     max-width: 64rem;
     margin: 0 auto;
