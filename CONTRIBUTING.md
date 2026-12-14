@@ -48,23 +48,25 @@ are all welcome via pull request.
 Full setup instructions live in the [README](./README.md#getting-started). The short
 version:
 
-**Prerequisites**: Node.js 20+, pnpm, a Supabase project, and optionally Python 3.11+ if
-you need to work on the COMELEC scraper.
+**Prerequisites**: Node.js 20+, pnpm 9+, a Supabase project, a Cloudflare R2 bucket (or use Supabase Storage directly via `pnpm upload:geo`), and optionally Python 3.11+ if
+you need to regenerate population/land area CSVs or run the COMELEC scraper.
 
 ```bash
 cd frontend
 pnpm install
 ```
 
-Create `frontend/.env` with your Supabase URL and keys (see README for the exact
+Create `frontend/.env` with your Supabase URL, keys, and optional R2 credentials (see README for the exact
 variables), then apply the migrations in `supabase/migrations/` to your Supabase project.
 
-To get data into your local database, use one of:
+To get geo assets and data into your deployment, use one of:
 
 ```bash
-pnpm setup     # seeds from source CSVs (transparent, reproducible)
-pnpm restore   # restores from committed DB backup snapshots (faster)
+pnpm setup     # upload geo to R2 + seed from clean CSVs (reproducible)
+pnpm restore   # upload geo to R2 + restore from committed DB backup snapshots (faster)
 ```
+
+If using Supabase Storage instead of Cloudflare R2, run `pnpm upload:geo` followed by `pnpm seed:all` or `pnpm db:restore`.
 
 Then run the app:
 
@@ -79,9 +81,9 @@ pnpm dev
 2. **Keep changes focused** — one fix or feature per PR makes review much faster.
 3. **Write clear commit messages** describing what changed and why (Conventional Commits
    style, e.g. `fix: correct PSGC code for Alangilan`, is appreciated but not required).
-4. **Match existing code style** — the project uses TypeScript, React, and Tailwind
-   conventions already present in `frontend/src/`. Run any existing lint/build scripts
-   before submitting (`pnpm build` at minimum, to catch type errors).
+4. **Match existing code style**: follow the TypeScript, React, and Tailwind
+   conventions already present in `frontend/src/`. Run existing checks
+   before submitting (`pnpm lint` and `pnpm build`, to catch lint, type, and prerender errors).
 5. **Test your changes locally** against a real Supabase instance where the change touches
    data, seeding, or map rendering.
 

@@ -118,10 +118,17 @@ SOFTWARE.
 - **License:** Public domain (Republic Act No. 8293, Section 176 — works of the
   Philippine government)
 - **Usage in Lens:** Built-in presidential election overlay (`custom_datasets` /
-  `custom_stats`), seeded from `data-sets/data/clean/elections_2022_president_all.csv`.
+  `custom_dataset_values`), seeded from `data-sets/data/clean/elections_2022_president_all.csv`.
 - **Scraper credit:** Download tooling is vendored and adapted from
   [ianalis/scraper2022](https://github.com/ianalis/scraper2022) (MIT). See
   `frontend/scripts/py/COMELEC_SCRAPER_LICENSE.txt`.
+
+---
+
+## 7. PHLPost 4-Digit Postal Directory
+
+- **Source:** Philippine Postal Corporation (PHLPost), Official PHLPost 4-Digit Postal Directory
+- **Usage in Lens:** Pre-rendered place dossiers (`frontend/data-sets/data/clean/philippine-zip-codes.json`).
 
 ---
 

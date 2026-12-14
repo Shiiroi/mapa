@@ -69,7 +69,7 @@ totals are accepted only when the row's 2024 value equals the PSGC province tota
 which keeps same-named cities (e.g. "City of Cebu" vs. Cebu province) separate.
 `area_km2` is owned by `seed:stats` (which maps the exact PDF values compiled by `convert:area` / `enrich:area` and falls back to geometry for unmapped elements/barangays); the population fields and their derived density/change are owned by `seed:pop`.
 
-> **Official Statutory Land Area.** Land area data for the Country, Region, Province, and City/Municipality levels utilizes the exact statutory values explicitly stated in the official PSA Table A (Using 2013 Land Areas) publication to ensure density metric integrity. No approximations are performed on these tiers.
+> **Official Statutory Land Area.** Land area data for the Country, Region, Province, and City/Municipality levels uses the exact statutory values stated in the official PSA Table A (Using 2013 Land Areas) publication. No approximations are performed on these tiers.
 >
 > **Barangay Level Approximation.** Because the official PSA Table A publication does not contain a granular breakdown for individual barangays, barangay-level areas are computationally approximated from boundary polygons (geodesic area on WGS84). Since the boundary geometry is simplified and generalized, these areas are approximate. Any value derived from them (such as barangay population density) inherits the same approximation.
 
@@ -223,9 +223,9 @@ shapefile slivers. The shapefile features remain dropped (no PSGC match).
 
 Corrections are deterministic and baked into the committed GeoJSON under
 `frontend/data-sets/geo/`. The boundary build pipeline that originally produced
-these files (shapefile → GeoJSON conversion) is no longer part of the repo;
-self-hosters consume the committed geo directly via `pnpm upload:geo` and
-`pnpm seed:bgy`.
+these files (shapefile to GeoJSON conversion) is no longer part of the repo;
+self-hosters consume the committed geo directly via `pnpm upload:r2` (or
+`pnpm upload:geo` for Supabase Storage) and `pnpm seed:bgy`.
 
 ---
 
@@ -258,9 +258,9 @@ Lens integrates presidential election results from the May 2022 national electio
 
 ### 2. Omitted Special Geographic Area (SGA) Municipalities
 
-- **Problem:** When mapping municipal-level data, 8 municipalities inside the Special Geographic Area (SGA) of BARMM (Pabalik, Kadayangan, Kapalawan, Tugunan, Ligawasan, Malidegao, Nuling, and SGA-8/Pinaring) do not exist in the 2022 election results.
-- **Correction:** These 8 municipalities were created in **April 2024** by virtue of regional laws (BARMM Act Nos. 50-57) and plebiscites. In the 2022 elections, their constituent barangays were still part of their original municipalities in Cotabato province. They are intentionally left blank in the 2022 elections CSV, which is historically correct.
-- **Basis:** Bangsamoro Organic Law (R.A. 11054) and BARMM plebiscites of April 2025.
+- **Problem:** When mapping municipal-level data, the 8 municipalities inside the Special Geographic Area (SGA) of BARMM (`Kapalawan`, `Old Kaabakan`, `Kadayangan`, `Nabalawag`, `Pahamuddin`, `Malidegao`, `Ligawasan`, and `Tugunan`) do not exist in the 2022 election results.
+- **Correction:** These 8 municipalities were created in **April 2024** by regional laws (BARMM Autonomy Act Nos. 50-57) and plebiscites. In the 2022 elections, their constituent barangays were still part of their original municipalities in Cotabato province. They are intentionally left blank in the 2022 elections CSV, which is historically correct.
+- **Basis:** Bangsamoro Organic Law (R.A. 11054) and BARMM plebiscites of April 2024.
 
 ### 3. Highly Urbanized Cities (HUCs) and Independent Cities
 
@@ -272,3 +272,8 @@ Lens integrates presidential election results from the May 2022 national electio
 
 - **NCR:** NCR has no provinces in the PSGC hierarchy. The script handles the legislative district COCs (like `NCR - SECOND DISTRICT`) by skipping their empty COCs and descending directly to the component municipalities (Quezon City, Pasig, etc.) to get their individual COCs.
 - **NIR:** The script routes the provinces of Negros Occidental and Negros Oriental (PSGC prefix `18`) to Region `1800000000` (Negros Island Region) based on the boundary definition, even though the raw 2022 election data lists them under Region VI and Region VII. This ensures the map correctly renders them inside the newly enacted NIR boundaries.
+
+### 5. Post-2022 barangay matching, encoding, and mergers
+
+- **Problem:** `psgc.csv` encodes `ñ` as MacRoman byte `0x96` (472 occurrences), and several LGUs merged or transferred barangays after May 2022, leaving 3,389 scraped barangays unmatched on a naive name join.
+- **Correction:** `frontend/scripts/map-comelec-president.ts` decodes `0x96` to UTF-8 `'ñ'`, applies explicit remappings for the 10 Makati-to-Taguig EMBO barangays (SC G.R. No. 235316), sums merged 2022 barangay votes into their post-2022 targets for Bacoor City (City Ordinance No. 275-2023: 73 to 47 barangays) and Ormoc City (Ordinance No. 052: Barangays 1-28 into East/South/West), and falls back through normalized canonical keys, PSGC `Old names`, and guarded intra-municipality fuzzy matching.
